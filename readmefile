@@ -1,0 +1,241 @@
+# ♠ Klondike Solitaire
+
+**CSC200 – Data Structures & Algorithms · Mid-Term Project (Fall 2026)**
+
+A complete, playable Klondike Solitaire game. The game rules and all five data structures are written in **Python**, the web server uses **Flask**, and the interface uses **HTML, CSS and JavaScript**. It runs locally in your browser.
+
+---
+
+## 📸 Screenshots
+
+
+### Main game screen
+![Main game screen]
+![alt text](image.png)
+
+<br><br><br>
+
+
+
+<br><br><br>
+
+### More screenshots (optional)
+
+| Game in progress | Valid-move highlight | Hint | Win screen |
+|---|---|---|---|
+| ![In progress](docs/screenshot_playing.png) | ![Highlight](docs/screenshot_highlight.png) | ![Hint](docs/screenshot_hint.png) | ![Win](docs/screenshot_win.png) |
+
+<br><br>
+
+---
+
+## ✨ Features
+
+- Standard 52-card deck, 7 tableau columns, 4 foundations, stockpile and waste pile
+- Drag-and-drop for single cards and whole runs, or click-to-select then click-to-place
+- Double-click a card to send it to a foundation
+- New Game, Restart (same deal), Shuffle, Undo, Redo
+- Hint system that explains the suggested move
+- Timer, move counter and score
+- Draw-1 and Draw-3 modes
+- Green highlight for legal moves, shake and snap-back for illegal ones
+- Win detection with a celebration screen
+- **Replaceable card-back image**: swap one file, no code changes
+
+---
+
+## 🧱 Technology
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Game logic | Python 3 | Rules, move validation, shuffling, scoring, undo/redo, win check |
+| Backend | Flask | JSON API between the browser and Python |
+| Page | HTML5 | Structure of the board |
+| Style | CSS3 | Casino-table design, card styling, animations |
+| Interaction | JavaScript | Drag-and-drop, drawing the board, buttons |
+
+**Python is the only place where rules are decided.** The browser can only *ask* for a move; it cannot force one.
+
+---
+
+## 🧮 Data Structures Used
+
+| Data structure | File | Where it is used in the game |
+|---|---|---|
+| **Stack** (LIFO) | `stack.py` | Foundation piles, waste pile, face-down cards of each tableau column, Undo history, Redo history |
+| **Queue** (FIFO) | `fifo_queue.py` | The stockpile: cards are drawn in the order they were dealt, and a recycled waste pile comes round in the same order |
+| **Array / List** | `deck.py`, `game_state.py` | The 52 cards, the Fisher-Yates shuffle, dealing into the columns |
+| **Linked List** | `linked_list.py`, `tableau.py` | The face-up run of every tableau column; a run is picked up by cutting the chain at the chosen card |
+| **HashMap / Dictionary** | `game_state.py` | `card_index` (where is each card, is it face-up), `pile_map` (pile name → pile), `cards_by_id` (id → card) |
+
+**How Stack and Linked List work together.** Each tableau column is split into two parts that never overlap: the face-down cards live in a **Stack** (only the top one can be turned over) and the face-up run lives in a **Linked List** (a run can be cut at any card). Every card is stored in exactly one of them, so there is no duplicate state to get out of sync. The dictionaries are rebuilt from the piles after every change.
+
+### Time complexity (summary)
+
+| Operation | Complexity |
+|---|---|
+| Stack push / pop / peek | O(1) |
+| Queue enqueue / dequeue / peek | O(1) |
+| Linked list insert at tail | O(1) |
+| Linked list search / delete / detach / traverse | O(n), where n ≤ 13 |
+| Dictionary lookup | O(1) |
+| Fisher-Yates shuffle | O(n), n = 52 |
+
+For the full explanation, worked examples and viva questions see **[VIVA_GUIDE.md](VIVA_GUIDE.md)**.
+
+---
+
+## 🚀 Install and Run (VS Code on Windows)
+
+1. Install **Python 3.10 or newer** from https://www.python.org/downloads/ . During setup tick **"Add python.exe to PATH"**.
+2. Unzip the project. In VS Code choose **File → Open Folder…** and open the `KlondikeSolitaire` folder.
+3. Open the terminal: **Terminal → New Terminal**.
+4. *(Recommended)* create a virtual environment:
+   ```
+   python -m venv venv
+   venv\Scripts\activate
+   ```
+   If PowerShell blocks activation, run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+5. Install the dependency:
+   ```
+   pip install -r requirements.txt
+   ```
+6. Start the game:
+   ```
+   python app.py
+   ```
+   Your browser opens at **http://127.0.0.1:5000**. Keep the terminal open while playing and press **Ctrl+C** to stop.
+
+---
+
+## 🎮 How to Play
+
+**Goal:** move all 52 cards to the four foundation piles.
+
+- **Tableau (7 columns):** build **downward** in **alternating colours** (red 6 on black 7). Only a **King** can go into an empty column. Several face-up cards can move together as a run.
+- **Foundations (4 piles):** start with an **Ace**, then build **upward in the same suit** up to the King.
+- **Stockpile:** click it to draw. When it is empty, click it again to turn the waste pile over.
+- **Face-down cards** turn over automatically when the card on top of them is moved away.
+
+### Controls
+
+| Action | How |
+|---|---|
+| Draw a card | Click the stockpile |
+| Move a card or run | Drag it, **or** click it and then click the destination |
+| Send to foundation | Double-click the card, or drag it to a foundation |
+| Undo / Redo | Buttons, or `Ctrl+Z` / `Ctrl+Y` |
+| Hint | Button or `H` (press again for the next suggestion) |
+| Draw 1 / Draw 3 | Switch in the information bar (starts a new game) |
+| Cancel a selection | `Esc` |
+
+### Scoring
+
+| Event | Points |
+|---|---|
+| Waste → tableau | +5 |
+| Any card → foundation | +10 |
+| Turning over a face-down card | +5 |
+| Foundation → tableau | −15 |
+| Recycling the waste (Draw 1 / Draw 3) | −100 / −20 |
+| Winning | time bonus |
+
+The score never goes below 0.
+
+---
+
+## 🎴 Changing the Card-Back Image
+
+1. Prepare your picture as a **PNG** (best size 500 × 700 px, the 5 : 7 shape of a real card).
+2. Name it exactly **`card_back.png`**.
+3. Put it in `static/images/`, replacing the old file.
+4. Refresh the browser (`Ctrl+F5`).
+
+No source code needs to change. The image is applied only in `static/css/style.css` (rule `.card.back`) with `background-size: cover`, so it is never stretched or distorted. If the file is missing, the cards fall back to a plain red colour.
+
+---
+
+## 📁 Project Structure
+
+```
+KlondikeSolitaire/
+│
+├── app.py               Flask routes (API between Python and JavaScript)
+├── card.py              Card class (suit, rank, face_up, id)
+├── deck.py              Deck: list of 52 cards, Fisher-Yates shuffle, dealing
+├── stack.py             Custom Stack (LIFO)
+├── fifo_queue.py        Custom Queue (FIFO)  — not named queue.py, see Troubleshooting
+├── linked_list.py       Node + LinkedList (insert, delete, search, traverse)
+├── tableau.py           TableauPile = Stack (face-down) + LinkedList (face-up)
+├── game_state.py        All piles + dictionaries, snapshot / restore, integrity check
+├── game_logic.py        Rules, move validation, scoring, win detection
+├── undo_redo.py         Undo / Redo using two Stacks
+├── hint_system.py       Finds and ranks legal moves, explains the best one
+├── generate_card_back.py  Optional: re-creates the default card back (needs pillow)
+│
+├── templates/
+│   └── index.html       Page structure
+├── static/
+│   ├── css/style.css    Design, cards, animations
+│   ├── js/game.js       Drag-and-drop, rendering, buttons
+│   └── images/card_back.png   ← replace this to change every card back
+│
+├── tests/
+│   └── test_klondike.py Automated tests
+├── docs/                Put your screenshots here
+├── requirements.txt     Flask
+├── README.md            This file
+└── VIVA_GUIDE.md        Viva preparation notes
+```
+
+---
+
+## 🌐 API (Flask routes)
+
+| Route | Method | Purpose |
+|---|---|---|
+| `/` | GET | The game page |
+| `/api/state` | GET | Current board |
+| `/api/new` | POST | New game (`draw_count` 1 or 3) |
+| `/api/restart` | POST | Replay the same deal |
+| `/api/draw` | POST | Draw from the stockpile (or recycle the waste) |
+| `/api/move` | POST | Move card(s) from `source` to `target` |
+| `/api/targets` | POST | Legal destinations for a picked-up card (for highlighting) |
+| `/api/undo`, `/api/redo` | POST | Undo / redo the last move |
+| `/api/hint` | GET | The n-th best hint |
+
+Every response has the form `{ "ok": true/false, "message": "...", "state": { ... } }`. An illegal move returns `ok: false` and changes nothing. Face-down cards are sent as `{"face_up": false}` only, so their identity is never exposed to the browser.
+
+---
+
+## ✅ Testing
+
+```
+python -m unittest discover -v
+```
+
+The test suite (60 tests) covers: 52 unique cards, shuffling, 7-column dealing and face-up/down states, legal and illegal tableau moves, foundation rules, FIFO order of the stockpile, automatic flipping, undo/redo, hints, win detection, restart, no missing or duplicate cards (checked after thousands of random moves), and the Flask API including malformed requests.
+
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `'python' is not recognized` | Reinstall Python with "Add to PATH" ticked, or use `py app.py`. |
+| `No module named flask` | Run `pip install -r requirements.txt` (with the venv activated). |
+| `Address already in use` / port 5000 busy | Close the other program, or change `port=5000` at the bottom of `app.py`. |
+| "This site can't be reached" | The server is not running. Start `python app.py` and keep the terminal open. |
+| Page says "Cannot reach the game server" | The terminal running `app.py` was closed or crashed. Start it again. |
+| New card back does not appear | The file must be exactly `static/images/card_back.png`. Hard-refresh with `Ctrl+F5`. |
+| Images or styles look old after editing | Hard-refresh with `Ctrl+F5`. |
+| `ImportError` mentioning `queue` | Do not create a file named `queue.py`; the project uses `fifo_queue.py` on purpose. |
+| Screenshots do not show in this README | Check the names in `docs/` match the ones above exactly. |
+
+---
+
+## 👤 Author
+
+**Name:** Muhammad ZAEEM
+**Roll No.:** 2025-CS-502
+**Course:** CSC200 – Data Structures & Algorithms  **Instructor:** Prof.Moazzam Ali

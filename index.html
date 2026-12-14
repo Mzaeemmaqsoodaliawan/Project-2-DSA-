@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malik  Solitaire</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e8c26a'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%2317171b'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ============ TOP SECTION: title + buttons ============ -->
+  <header class="topbar">
+    <div class="brand">
+     <img src="{{ url_for('static', filename='images/card_back.png') }}" alt="Logo" class="brand-logo">
+      <h1>MALIK <span>SOLITAIRE</span></h1>
+    </div>
+    <nav class="controls" aria-label="Game controls">
+      <button id="btn-new" class="btn btn-gold" title="Shuffle and deal a new game">New Game</button>
+      <button id="btn-restart" class="btn" title="Replay the same deal from the start">Restart</button>
+      <button id="btn-undo" class="btn" title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button id="btn-redo" class="btn" title="Redo (Ctrl+Y)">↷ Redo</button>
+      <button id="btn-hint" class="btn btn-hint" title="Show a suggested move (H)">✦ Hint</button>
+    </nav>
+  </header>
+
+  <!-- ============ GAME INFORMATION ============ -->
+  <section class="infobar" aria-label="Game information">
+    <div class="stat"><span class="stat-label">Time</span><span id="stat-time" class="stat-value">00:00</span></div>
+    <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
+    <div class="stat"><span class="stat-label">Moves</span><span id="stat-moves" class="stat-value">0</span></div>
+    <div class="stat mode" role="group" aria-label="Draw mode">
+      <span class="stat-label">Draw</span>
+      <span class="segmented">
+        <button class="seg" data-draw="1">1</button>
+        <button class="seg" data-draw="3">3</button>
+      </span>
+    </div>
+  </section>
+
+  <!-- ============ PLAYING AREA ============ -->
+  <main id="board" aria-label="Playing table">
+    <div class="row top-row">
+      <div id="stock" class="pile stock" data-pile="stock" title="Click to draw"></div>
+      <div id="waste" class="pile waste" data-pile="waste"></div>
+      <div class="spacer"></div>
+      <div class="pile foundation" data-pile="foundation" data-index="0"></div>
+      <div class="pile foundation" data-pile="foundation" data-index="1"></div>
+      <div class="pile foundation" data-pile="foundation" data-index="2"></div>
+      <div class="pile foundation" data-pile="foundation" data-index="3"></div>
+    </div>
+    <div class="row tableau-row">
+      <div class="pile tableau" data-pile="tableau" data-index="0"></div>
+      <div class="pile tableau" data-pile="tableau" data-index="1"></div>
+      <div class="pile tableau" data-pile="tableau" data-index="2"></div>
+      <div class="pile tableau" data-pile="tableau" data-index="3"></div>
+      <div class="pile tableau" data-pile="tableau" data-index="4"></div>
+      <div class="pile tableau" data-pile="tableau" data-index="5"></div>
+      <div class="pile tableau" data-pile="tableau" data-index="6"></div>
+    </div>
+  </main>
+
+  <!-- ============ BOTTOM SECTION: instructions + status ============ -->
+  <footer class="bottombar">
+    <div class="instructions">
+      <strong>Tip:</strong> Drag cards, double-click to send to foundation, press H for a hint.
+    </div>
+    <div class="status" id="status-box">
+      <span id="status-state" class="status-state">Game in progress</span>
+      <span id="status-msg" class="status-msg">Loading…</span>
+    </div>
+  </footer>
+
+  <!-- ============ WIN NOTIFICATION ============ -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="win-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="win-card">
+      <div class="win-crown" aria-hidden="true">♛</div>
+      <h2 id="win-title">You Won!</h2>
+      <p class="win-sub">Every card has reached the foundations.</p>
+      <div class="win-stats">
+        <div><span>Score</span><strong id="win-score">0</strong></div>
+        <div><span>Time</span><strong id="win-time">00:00</strong></div>
+        <div><span>Moves</span><strong id="win-moves">0</strong></div>
+      </div>
+      <div class="win-buttons">
+        <button id="win-new" class="btn btn-gold">Play Again</button>
+        <button id="win-close" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>
